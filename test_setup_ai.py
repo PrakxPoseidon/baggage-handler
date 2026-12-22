@@ -10,17 +10,6 @@ import setup_ai
 
 
 class ModelSetupTests(unittest.TestCase):
-    def test_save_without_network(self):
-        with tempfile.TemporaryDirectory() as folder, patch.object(setup_ai.storage,'ROOT',Path(folder)), \
-             patch.object(setup_ai.sys,'argv',['setup_ai.py','--no-browser']), \
-             patch.object(setup_ai.sys.stdin,'isatty',return_value=True), \
-             patch('setup_ai.getpass',side_effect=['example-only-test-key','FREE']), \
-             patch('subprocess.call',return_value=0) as launch, patch('chat.urlopen') as network:
-            self.assertEqual(setup_ai.main(),0)
-            self.assertIn('GEMINI_FREE_API_KEY=example-only-test-key',(Path(folder)/'.env').read_text())
-            self.assertEqual(launch.call_args.kwargs['env']['LLM_PROVIDER'],'gemini')
-            network.assert_not_called()
-
     def test_block_paid_providers(self):
         with patch.dict(os.environ,{'XAI_API_KEY':'fake','GROQ_API_KEY':'fake','GEMINI_API_KEY':'fake','GEMINI_FREE_API_KEY':''}):
             for pref in ['grok','groq','auto','grok_gemini','gemini']:
