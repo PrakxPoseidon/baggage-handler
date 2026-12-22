@@ -4,11 +4,7 @@ from concurrent.futures import ThreadPoolExecutor,as_completed
 from collections import Counter
 import chat,portfolio as pf
 
-def providers(pref):
-    pref=pref or chat.PROVIDER
-    keys={'groq':'GROQ_API_KEY','gemini':'GEMINI_API_KEY','grok':'XAI_API_KEY'}
-    choices=['groq','gemini'] if pref in ('auto','groq') else [pref]
-    return [p for p in choices if p in keys and os.getenv(keys[p])]
+from chat import providers
 
 def plan(req,available):
     question=req['question'].lower()

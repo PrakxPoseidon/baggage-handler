@@ -24,6 +24,12 @@ Overview uses a separate synthetic SQLite portfolio of 120,000 bag journeys for 
 
 The route map uses simplified [Natural Earth land outlines](https://www.naturalearthdata.com/) and schematic arcs. Paths represent origin-destination pairs. Print / PDF uses the browser print dialog for the visible panels. The CSV includes every filtered incident. The investigation queue sorts the 100 highest outstanding balances.
 
+## Connect Grok and Gemini
+
+Double-click Setup AI.cmd or run `python setup_ai.py`. Sign in at the official [xAI console](https://console.x.ai/team/default/api-keys) and [Google AI Studio](https://aistudio.google.com/apikey) in your own accounts. Enter each key at the hidden prompt in the terminal. Press Enter to skip either. Only working keys are saved in the ignored local .env. Each check sends one small request and may consume paid quota. Restart Relay and select **Grok then Gemini**. The app tries xAI first, then Google, then local reports. Use the individual Grok or Gemini selection to limit requests to one provider. Groq is a separate provider.
+
+Manual settings are LLM_PROVIDER=grok_gemini, XAI_API_KEY, GROK_MODEL, GEMINI_API_KEY and GEMINI_MODEL. Run `python setup_ai.py --check` to test both. Use a private computer and never commit .env. Existing system variables override file settings.
+
 ## Browser chat
 
 Run `python start_relay.py` or double-click Start Relay.cmd on Windows. Leave the server window open. Use the address it prints. Static file previews cannot connect to the database. Use Retry after the server is available again.
