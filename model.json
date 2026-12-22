@@ -1,0 +1,83 @@
+{
+  "_notice": "Modified projection of Databricks Airlines v1 ECM, copyright (2025) Databricks, Inc. Columns reduced, domains flattened, three custom tables added. See LICENSE.md and NOTICE.md.",
+  "ground_handler": {
+    "ground_handler_id": "BIGINT",
+    "handler_name": "STRING"
+  },
+  "flight_leg": {
+    "flight_leg_id": "BIGINT",
+    "flight_number": "STRING",
+    "origin_airport_code": "STRING",
+    "destination_airport_code": "STRING",
+    "flight_status": "STRING",
+    "scheduled_departure_time": "TIMESTAMP",
+    "estimated_departure_time": "TIMESTAMP"
+  },
+  "weight_balance": {
+    "weight_balance_id": "BIGINT",
+    "flight_leg_id": "BIGINT",
+    "aircraft_type_code": "STRING",
+    "max_takeoff_weight_kg": "DECIMAL(10,2)",
+    "dry_operating_weight_kg": "DECIMAL(10,2)",
+    "takeoff_fuel_kg": "DECIMAL(10,2)",
+    "passenger_weight_kg": "DECIMAL(10,2)",
+    "cargo_weight_kg": "DECIMAL(10,2)",
+    "baggage_weight_kg": "DECIMAL(10,2)",
+    "passenger_count_total": "INT"
+  },
+  "baggage_item": {
+    "baggage_item_id": "BIGINT",
+    "flight_leg_id": "BIGINT",
+    "pax_profile_id": "BIGINT",
+    "bag_tag_number": "STRING",
+    "current_status": "STRING",
+    "security_screening_status": "STRING",
+    "acceptance_timestamp": "TIMESTAMP",
+    "interline_indicator": "BOOLEAN"
+  },
+  "baggage_scan": {
+    "baggage_scan_id": "BIGINT",
+    "baggage_item_id": "BIGINT",
+    "scan_point_type": "STRING",
+    "scan_timestamp": "TIMESTAMP",
+    "minimum_connect_time_minutes": "INT",
+    "scan_sequence_number": "INT",
+    "scan_result_status": "STRING",
+    "scan_device_code": "STRING"
+  },
+  "baggage_irregularity": {
+    "baggage_irregularity_id": "BIGINT",
+    "baggage_item_id": "BIGINT",
+    "irregularity_type_code": "STRING",
+    "irregularity_type_description": "STRING",
+    "compensation_amount": "DECIMAL(15,2)",
+    "compensation_currency_code": "STRING",
+    "worldtracer_reference": "STRING"
+  },
+  "transfer_context": {
+    "baggage_item_id": "BIGINT",
+    "ground_handler_id": "BIGINT",
+    "partner": "STRING",
+    "gate_changed": "BOOLEAN",
+    "aircraft_changed": "BOOLEAN",
+    "snapshot_at": "TIMESTAMP",
+    "contact": "STRING",
+    "shift_name": "STRING",
+    "minimum_minutes": "INT"
+  },
+  "delivery": {
+    "baggage_item_id": "BIGINT",
+    "delivery_usd": "INT"
+  },
+  "found_report": {
+    "report_id": "BIGINT",
+    "bag_tag_number": "STRING",
+    "station": "STRING"
+  },
+  "partner_message": {
+    "message_id": "BIGINT",
+    "baggage_item_id": "BIGINT",
+    "message_type": "STRING",
+    "received_at": "TIMESTAMP"
+  }
+}

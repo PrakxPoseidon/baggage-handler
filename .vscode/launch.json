@@ -1,0 +1,25 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Relay application",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/start_relay.py",
+      "envFile": "${workspaceFolder}/.env"
+    },
+    {
+      "name": "Seed fresh Databricks schema",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/warehouse.py",
+      "envFile": "${workspaceFolder}/.env"
+    },
+    {
+      "name": "Verify SQLite",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/storage.py"
+    }
+  ]
+}

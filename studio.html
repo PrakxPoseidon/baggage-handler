@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relay · Network intelligence</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/studio.css"><script src="/nav.js" defer></script><script src="/studio.js" defer></script></head>
+<body class="studio"><header><div class="wrap"><strong><svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="white" stroke-width="2.4" stroke-linejoin="round"><rect width="36" height="36" rx="10" fill="#754327" stroke="none"/><path d="M14 11V7h8v4M7 12h22v15H7zM13 12v15m10-15v15M11 28v2m14-2v2"/></svg>Relay</strong>
+<a class="current" href="/">Overview</a><a href="/operations">Operations</a><a id="talk" href="/chat">Agent chat</a><small id="source">SQLite · Synthetic</small></div></header>
+<main class="wrap">
+<div class="line headline"><div><small>BAGGAGE INTELLIGENCE &nbsp; / &nbsp; NETWORK</small><h1>Network overview</h1></div>
+<div class="tools"><button id="tour">▷ &nbsp; Demo</button><button id="layout">Customize</button><button id="pdf">Print / PDF</button><a id="csv" class="action">Export CSV ↓</a></div></div>
+<div class="line tabs"><div id="views"><button>Executive</button><button>Analyst</button><button>Investigator</button></div><span id="scope"></span></div>
+<div class="tools" id="filters"><select id="start" aria-label="From month"></select><span>→</span><select id="end" aria-label="Through month"></select>
+<select id="route" aria-label="Route"><option value="">All routes</option></select><select id="handler" aria-label="Handler"><option value="">All handlers</option></select><select id="cause" aria-label="Cause"><option value="">All causes</option></select><select id="kind" aria-label="Incident"><option value="">All incidents</option></select><select id="statusFilter" aria-label="Status"><option value="">All statuses</option></select><button id="reset">Reset ↺</button></div>
+<div id="notice" role="status">Loading history…</div><div id="strip"></div><div id="widgets"></div>
+<p class="foot">Synthetic historical portfolio · USD · Incident rates use all bags in the selected period, route and handler. Case filters narrow the numerator. Operations uses a separate transfer snapshot.</p>
+</main>
+<dialog id="drawer"><button id="dismiss" aria-label="Close">×</button><div id="content"></div></dialog>
+</body></html>

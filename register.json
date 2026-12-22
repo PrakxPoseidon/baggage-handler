@@ -1,0 +1,100 @@
+[
+  {
+    "id": "BG-01",
+    "title": "Short connection times",
+    "goal": "Score each transfer bag by gap between available and needed time. Flag negative or low margin.",
+    "severity": "High",
+    "owner": "Ground Handling / Network Planning"
+  },
+  {
+    "id": "BG-02",
+    "title": "Tag and scan failures",
+    "goal": "Track bag scan chain; alert if an expected scan is missing or a bag is not scanned for X minutes.",
+    "severity": "High",
+    "owner": "Baggage Ops"
+  },
+  {
+    "id": "BG-03",
+    "title": "Bags offloaded for weight and balance or aircraft change",
+    "goal": "Predict offload risk from forecast load, aircraft type and cargo plan.",
+    "severity": "Medium",
+    "owner": "Ops Control / Load Control"
+  },
+  {
+    "id": "BG-04",
+    "title": "Flight delays, gate changes and cancellations",
+    "goal": "Re-score open bags whenever a flight status changes.",
+    "severity": "High",
+    "owner": "Ops Control / Ground Handling"
+  },
+  {
+    "id": "BG-05",
+    "title": "Handler or airport performance gaps",
+    "goal": "Rank station and handler risk, then target training or process changes.",
+    "severity": "Medium",
+    "owner": "Ground Handling / Quality"
+  },
+  {
+    "id": "BG-06",
+    "title": "Interline and partner handoff failures",
+    "goal": "Monitor message completeness and partner-wise mishandling rates.",
+    "severity": "Medium",
+    "owner": "Baggage Ops / Partnerships"
+  },
+  {
+    "id": "BG-07",
+    "title": "Security screening holds",
+    "goal": "Include screening holds in the risk model when the event data is available.",
+    "severity": "Low",
+    "owner": "Security / Ground Handling"
+  },
+  {
+    "id": "BG-08",
+    "title": "No prediction before the bag is lost",
+    "goal": "Train a model to give each bag a risk score at bag drop and re-score at each scan.",
+    "severity": "High",
+    "owner": "Baggage Ops / Data Science"
+  },
+  {
+    "id": "BG-09",
+    "title": "Passengers not warned early",
+    "goal": "Send an alert at the point of risk with delivery or pickup options.",
+    "severity": "High",
+    "owner": "Customer Experience"
+  },
+  {
+    "id": "BG-10",
+    "title": "Handlers lack a real-time high-risk view",
+    "goal": "Dashboard of high-risk bags for each station with a recommended action.",
+    "severity": "Medium",
+    "owner": "Baggage Ops"
+  },
+  {
+    "id": "BG-11",
+    "title": "Compensation and delivery costs",
+    "goal": "Track cost per mishandled bag by cause, station and route.",
+    "severity": "High",
+    "owner": "Customer Service / Finance"
+  },
+  {
+    "id": "BG-12",
+    "title": "Slow tracing and weak case tracking",
+    "goal": "Automate case creation from scan data and match found bags automatically.",
+    "severity": "Medium",
+    "owner": "Baggage Ops / Customer Service"
+  },
+  {
+    "id": "BG-13",
+    "title": "Damaged and pilfered bags",
+    "goal": "Link damage claims to handling points and handlers to find hotspots.",
+    "severity": "Low",
+    "owner": "Baggage Ops / Quality"
+  },
+  {
+    "id": "BG-14",
+    "title": "No single measure of mishandling",
+    "goal": "Define one KPI (mishandled bags per 1,000 passengers) with split by cause.",
+    "severity": "Medium",
+    "owner": "Quality / Analytics"
+  }
+]
