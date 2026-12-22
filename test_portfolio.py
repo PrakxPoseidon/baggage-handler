@@ -69,11 +69,11 @@ class StudioTests(unittest.TestCase):
         unrelated=investigate.run(dict(req,question='Who is Ronaldo?'),query,events.append)
         self.assertFalse(unrelated['agents'])
 
-    def test_groq_fallback(self):
-        with patch.dict(os.environ,{'GROQ_API_KEY':'test','GEMINI_API_KEY':'test'}),patch('chat.synthesize',side_effect=[TimeoutError(),'Summary']) as mock:
-            r=investigate.run(dict(question='2026 portfolio summary',provider='auto'),query,lambda event:None)
-            self.assertEqual([call.args[1] for call in mock.call_args_list],['groq','gemini'])
-            self.assertEqual(r['provider'],'gemini')
+    def test_free_fallback(self):
+        with patch.dict(os.environ,{'GEMINI_FREE_API_KEY':'test'}),patch('chat.synthesize',side_effect=TimeoutError()) as mock:
+            r=investigate.run(dict(question='2026 portfolio summary',provider='gemini'),query,lambda event:None)
+            self.assertEqual([call.args[1] for call in mock.call_args_list],['gemini'])
+            self.assertEqual(r['provider'],'local')
 
     def test_invalid_filter(self):
         with self.assertRaises(ValueError):pf.dashboard({'start':'2026-07','end':'2025-01'})

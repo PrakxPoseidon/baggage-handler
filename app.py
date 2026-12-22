@@ -22,7 +22,7 @@ def report(station,cancel,destination):
         data=data|{'flight_leg':[r|{'flight_status':'Cancelled'} if r['flight_number']==cancel else r for r in data['flight_leg']]}
     result=orchestrate(data,station,destination)
     if not cancel:workflow.sync(result)
-    return json.dumps(result|dict(source=MODE,stations=STATIONS,provider=chat.PROVIDER,configured={k:chat.providers(k) for k in (*chat.KEYS,'auto','grok_gemini')})).encode()
+    return json.dumps(result|dict(source=MODE,stations=STATIONS,provider=chat.PROVIDER,configured={k:chat.providers(k) for k in chat.KEYS})).encode()
 
 def query(station,cancel,refresh,destination="All"):
     global snapshot,updated

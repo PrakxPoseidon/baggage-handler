@@ -53,7 +53,7 @@ function privacy(){
  const pref=provider.value;
  const connected=data.configured?.[pref]||[];
  $('#model').textContent=pref==='local'?'Offline':connected.length?'Key configured':'Key missing';
- const disclosure=connected.length?'Questions and selected report excerpts may be sent to '+connected.join(', then ')+'. ':'Run python setup_ai.py to connect Grok or Gemini. Using local reports. ';
+ const disclosure=connected.length?'Questions and selected report excerpts may be sent to '+connected.join(', then ')+'. ':'Run python setup_ai.py to connect a Free Tier Gemini project. Using local reports. ';
  $('#privacy').textContent=(pref==='local'?'Local reports. ':disclosure)+'Recent results are saved in this browser.';
 }
 provider.onchange=()=>{localStorage.relayProvider=provider.value;privacy()};

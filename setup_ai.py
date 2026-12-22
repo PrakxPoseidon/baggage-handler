@@ -1,4 +1,4 @@
-"""Private, interactive Grok and Gemini setup. Run in a local terminal."""
+"""Private, interactive Gemini Free Tier setup. Run in a local terminal."""
 import argparse
 from getpass import getpass
 import os
@@ -13,8 +13,7 @@ import storage  # Load the same .env as the app.
 import chat
 
 CONSOLES = {
-    'grok': ('XAI_API_KEY', 'https://console.x.ai/team/default/api-keys'),
-    'gemini': ('GEMINI_API_KEY', 'https://aistudio.google.com/apikey'),
+    'gemini': ('GEMINI_FREE_API_KEY', 'https://aistudio.google.com/apikey'),
 }
 
 
@@ -69,12 +68,15 @@ def main():
         print('Open a local terminal and run python setup_ai.py')
         return 1
     print('Enter keys only here. Input is hidden. Enter skips a provider.')
-    print('Each entered key is tested with one short request which may use paid quota.')
+    print('Only use a Google AI Studio project marked Free Tier with no billing linked. A short test uses free quota.')
     updates = {}
     for name,(variable,url) in CONSOLES.items():
         print(name, url)
         if not args.no_browser:
             webbrowser.open_new_tab(url)
+        print('Check the project tier at https://aistudio.google.com/projects')
+        if input('Type FREE only if this project has no billing enabled: ').strip()!='FREE':
+            continue
         key = getpass(variable+' (hidden): ').strip()
         if not key:
             continue
@@ -92,9 +94,9 @@ def main():
     if not updates:
         print('No settings changed.')
         return 0
-    updates['LLM_PROVIDER'] = 'grok_gemini'
+    updates['LLM_PROVIDER'] = 'gemini'
     save_settings(storage.ROOT/'.env', updates)
-    print('Saved verified keys locally. Restart Relay and select Grok then Gemini in Agent chat.')
+    print('Saved verified keys locally. Restart Relay and select Gemini Free Tier in Agent chat.')
     return 0
 
 

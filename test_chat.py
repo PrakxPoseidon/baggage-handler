@@ -18,10 +18,9 @@ class ChatTests(unittest.TestCase):
 
     def test_adapters(self):
         cases=[
-            ('gemini','GEMINI_API_KEY','X-goog-api-key','generativelanguage.googleapis.com',
+            ('gemini','GEMINI_FREE_API_KEY','X-goog-api-key','generativelanguage.googleapis.com',
              {'candidates':[{'content':{'parts':[{'text':'Test response'}]}}]}),
-            ('grok','XAI_API_KEY','Authorization','api.x.ai',
-             {'output':[{'content':[{'type':'output_text','text':'Test response'}]}]})]
+        ]
         for provider,key,header,host,payload in cases:
             with self.subTest(provider=provider),patch.object(chat,'PROVIDER',provider),patch.dict(os.environ,{key:'local-test-only'}),patch.object(chat,'urlopen') as send:
                 send.return_value=io.BytesIO(json.dumps(payload).encode())
