@@ -32,7 +32,7 @@ const iconPaths=['M4 7h16v13H4z M9 7V3h6v4 M8 7v13m8-13v13','M12 3 2 20h20z M12 
 function draw(){
   const a=data.active,h=rows(10).length,k=rows(14)[0];
   $('#metrics').replaceChildren();
-  [[8,'Open bags',a],[10,'High priority',h],[12,'Tracing cases',rows(12).length],[14,'Mishandled / 1k pax',k.Per_1000??'—'],[11,'Recovery costs','$'+rows(11).reduce((s,r)=>s+r.USD,0).toLocaleString('en-US')]].forEach(([n,label,v],i)=>{
+  [[8,'Open bags',a],[10,'High priority',h],[12,'Tracing cases',rows(12).length],[14,'Per 1k transfer pax',k.Per_1000??'—'],[11,'Recovery costs','$'+rows(11).reduce((s,r)=>s+r.USD,0).toLocaleString('en-US')]].forEach(([n,label,v],i)=>{
     const btn=el($('#metrics'),'button','',()=>openReport(n));
     const icon=el(btn,'span','');
     icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="'+iconPaths[i]+'"/></svg>';
@@ -140,13 +140,15 @@ function show(n,reset=true){
   $('#agent').textContent=r.id+' / '+r.agent+' agent';
   $('h2').textContent=labels[n-1];
   $('#goal').textContent=({
-    8:'Logistic model trained on '+data.trained+' closed bags. History shows scores at each scan. Risk shows the snapshot score.',
-    9:'Simulated outbox for high-priority transfers. No messages are sent.',
+    2:'Missing, failed, out-of-order and overdue scans. Timeouts pause on a screening hold.',
+    6:'A BSM is due at acceptance and a BTM within five minutes under the demo policy. Historical rates follow the exceptions.',
+    8:'Trained on '+data.trained+' bags. The latest '+data.validation.heldOut+' closed bags were held out. Scores use evidence available at each scan.',
+    9:'Select a bag to open its local passenger inbox and choose delivery or pickup. No external messages are sent.',
     10:'Review bags with risk ≥25%, negative margin, a screening hold or a cancellation. Select a tag to investigate.',
-    11:'Compensation and delivery in USD per affected bag, grouped by station, route and cause.',
-    12:'Snapshot cases from missed scans. A unique tag match links a found report.',
-    13:'Historical claims by last scan and assigned handler. Association does not establish fault.',
-    14:'Distinct mishandled bags per 1,000 passengers across closed flights.'
+    11:'USD costs include compensation, interim expenses and delivery. A passenger-level liability check flags claims for review. Actual expenses are never capped.',
+    12:'Open a bag to review the match, verify its identity or escalate. Only verified cases can be marked returned.',
+    13:'The first recorded damage or pilferage observation and the preceding custody point. The observing handler is not necessarily responsible.',
+    14:'Mishandled bags per 1,000 distinct transfer passenger journeys. This risk-enriched synthetic group does not represent the entire airline.'
   })[n]||r.goal;
   render();
 }
@@ -155,6 +157,12 @@ function render(){
   out.replaceChildren();
   const filter=r=>Object.values(r).join(' ').toLowerCase().includes($('#search').value.toLowerCase());
   visible=rows(selected).filter(filter);
+  if(selected===8){
+    el(out,'h3','Out-of-time validation · synthetic data · 25% threshold');
+    const percent=v=>v==null?'—':(v*100).toFixed(1)+'%';
+    table(['drop','snapshot'].map(k=>{const m=data.validation[k];return {Stage:k,Incidents:m.positives,Flagged:m.flags,Precision:percent(m.precision),Recall:percent(m.recall),Brier:m.brier}}));
+    el(out,'h3','Open bags');
+  }
   $('#count').textContent=visible.length+' rows';
   $('#download').disabled=!visible.length;
   function table(list){
@@ -172,6 +180,16 @@ function render(){
     }
   }
   table(visible);
+  if(selected===2){
+    el(out,'h3','Closed transfer audit');
+    el(out,'p','Includes loading, unloading and carousel checks. Historical findings do not create active cases.');
+    table(data.closedGaps.filter(filter));
+  }
+  if(selected===11){
+    el(out,'h3','Individual cost records · USD');
+    el(out,'p','Reference only · 1,519 SDR per applicable passenger using a synthetic USD conversion. Review exceptions manually.');
+    table(data.expenses.filter(filter));
+  }
   if(selected===6){el(out,'h3','Historical partner rates');table(data.partners.filter(filter))}
 }
 function inspect(tag){
@@ -185,6 +203,10 @@ function inspect(tag){
   el(box,'small','Scan history · UTC');
   for(const e of detail.events)el(box,'div',e.time.slice(11,16)+' · '+e.point+' · '+e.device+' · '+e.status);
   el(box,'p',[detail.handler,detail.partner,...detail.messages].join(' / '));
+  if(!cancel){
+    const desk=el(box,'div','');desk.id='desk';
+    showDesk(desk,tag);
+  }else el(box,'p','What-if preview · alerts and cases are not saved.');
   for(const n of [1,2,3,4,6,7,12]){
     const r=rows(n).find(r=>r.Tag===tag);
     if(!r)continue;
@@ -194,6 +216,36 @@ function inspect(tag){
   $('#simulate').textContent='Simulate cancellation of '+bag.Flight;
   $('#simulate').onclick=()=>{cancel=bag.Flight;$('dialog').close();load()};
   $('dialog').showModal();
+}
+async function showDesk(desk,tag,change){
+  try{
+    const res=await fetch('/api/workflow'+(change?'':'?tag='+tag),change?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...change,tag})}:{});
+    const info=await res.json();
+    if(!res.ok)throw Error(info.error||'Could not update this record.');
+    desk.replaceChildren();
+    const a=info.alert,t=info.trace;
+    if(a){
+      el(desk,'small','Local passenger inbox');
+      el(desk,'p',a.message);
+      if(a.choice)el(desk,'b','Selected · '+a.choice);
+      for(const action of ['Delivery','Airport pickup'])el(desk,'button',action,()=>showDesk(desk,tag,{action})).disabled=a.choice===action;
+    }
+    if(t){
+      el(desk,'small',t.reference+' · '+t.state);
+      el(desk,'p',t.match_status+' · '+t.evidence+' · '+t.location+(t.report_ids?' · Report '+t.report_ids:''));
+      const actions=t.state==='Verified'?['Return']:t.state==='Open'?(['Candidate','Matched'].includes(t.match_status)?['Verify','Escalate']:['Escalate']):[];
+      if(actions.length){
+        const actor=el(desk,'input','');actor.placeholder='Reviewer name';actor.maxLength=48;
+        for(const action of actions)el(desk,'button',action,()=>showDesk(desk,tag,{action,actor:actor.value,state:t.state}));
+      }
+    }
+    if(info.history.length){
+      const list=el(desk,'details','');
+      el(list,'summary','Activity · '+info.history.length);
+      for(const r of info.history)el(list,'div',r.at+' UTC · '+r.event+' · '+r.actor);
+    }
+    if(change)load();
+  }catch(e){el(desk,'p',e.message)}
 }
 if(!chatting){
 $('#close').onclick=()=>$('dialog').close();

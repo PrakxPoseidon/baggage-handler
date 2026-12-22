@@ -5,6 +5,14 @@ from seed import generate
 class RelayTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        import workflow,tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        temp=tempfile.TemporaryDirectory()
+        cls.addClassCleanup(temp.cleanup)
+        mocked=patch.object(workflow,'DB',Path(temp.name)/'workflow.sqlite3')
+        mocked.start()
+        cls.addClassCleanup(mocked.stop)
         assert MODE=='sqlite'
         cls.server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
         threading.Thread(target=cls.server.serve_forever,daemon=True).start()
@@ -35,8 +43,8 @@ class RelayTests(unittest.TestCase):
         source=generate()
         k=reports[13][0]
         self.assertEqual(k['Bags'],len(source['baggage_irregularity']))
-        self.assertEqual(k['Passengers'],sum(r['passenger_count_total'] for r in source['weight_balance'][:96]))
-        self.assertEqual(sum(r['USD'] for r in reports[10]),sum(r['compensation_amount'] for r in source['baggage_irregularity'])+sum(r['delivery_usd'] for r in source['delivery']))
+        self.assertEqual(k['Passengers'],len({(b['flight_leg_id'],b['pax_profile_id']) for b in source['baggage_item'] if b['current_status']=='Closed'}))
+        self.assertEqual(sum(r['USD'] for r in reports[10]),sum(r['compensation_amount'] for r in source['baggage_irregularity'])+sum(r['delivery_usd'] for r in source['delivery'])+sum(r['interim_expense_usd'] for r in source['expense_claim']))
         for s in STATIONS:
             result=self.get('/api?station='+s)
             self.assertEqual(result['active'],72)
@@ -51,6 +59,7 @@ class RelayTests(unittest.TestCase):
         from warehouse import verify
         import sqlite3
         from contextlib import closing
+        d=local_read()
         with closing(sqlite3.connect(DB.as_uri()+'?mode=ro',uri=True)) as db:
             self.assertEqual(db.execute('pragma integrity_check').fetchone()[0],'ok')
             self.assertEqual(db.execute('pragma foreign_key_check').fetchall(),[])

@@ -1,12 +1,12 @@
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlsplit,parse_qs
 from functools import lru_cache
-from threading import Lock
+from threading import Lock, Event, Thread
 import os,time,json,traceback
 from seed import ROOT,STATIONS
 from agents import orchestrate
-from storage import MODE,read
-import chat,portfolio,investigate
+from storage import MODE,read,DB
+import chat,portfolio,investigate,workflow
 DESTINATIONS=["FRA","LHR","SIN"]
 
 
@@ -21,14 +21,20 @@ def report(station,cancel,destination):
     if cancel:
         data=data|{'flight_leg':[r|{'flight_status':'Cancelled'} if r['flight_number']==cancel else r for r in data['flight_leg']]}
     result=orchestrate(data,station,destination)
+    if not cancel:workflow.sync(result)
     return json.dumps(result|dict(source=MODE,stations=STATIONS,provider=chat.PROVIDER)).encode()
 
 def query(station,cancel,refresh,destination="All"):
     global snapshot,updated
     with lock:
         if snapshot is None or refresh or time.monotonic()-updated>60:
-            snapshot=read()
+            current=read()
+            snapshot=current
             report.cache_clear()
+            try:report('All','','All')
+            except Exception:
+                snapshot=None
+                raise
             updated=time.monotonic()
         if destination not in ["All",*DESTINATIONS] or station not in ['All',*STATIONS] or (cancel and cancel not in {r['flight_number'] for r in snapshot['flight_leg']}):
             raise ValueError('Unknown filter')
@@ -36,13 +42,20 @@ def query(station,cancel,refresh,destination="All"):
 
 class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
-        if self.path not in ('/api/chat','/api/case','/api/investigate'):return self.send_error(404)
+        if self.path not in ('/api/chat','/api/case','/api/investigate','/api/workflow'):return self.send_error(404)
         if self.headers.get_content_type()!='application/json' or self.headers.get('Sec-Fetch-Site','same-origin')!='same-origin':
             return self.send_error(403)
         try:
             size=int(self.headers.get('Content-Length','0'))
             if not 0<size<=48000:raise ValueError()
             payload=json.loads(self.rfile.read(size))
+            if self.path=='/api/workflow':
+                try:
+                    with lock:
+                        detail=workflow.update(payload)
+                        report.cache_clear()
+                    return self.json_response(detail)
+                except ValueError as exc:return self.json_response({'error':str(exc)},400)
             if self.path=='/api/case':
                 try:result=portfolio.change(payload)
                 except ValueError as exc:return self.json_response({'error':str(exc)},400)
@@ -90,6 +103,8 @@ class Handler(BaseHTTPRequestHandler):
         u=urlsplit(self.path)
         params=parse_qs(u.query)
         def arg(k,d=''):return params.get(k,[d])[0]
+        if u.path=='/api/workflow':
+            return self.json_response(workflow.view(arg('tag')))
         if u.path in ('/api/history','/api/case','/api/export'):
             try:
                 q={k:v[0] for k,v in params.items()}
@@ -139,18 +154,36 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+def monitor(stop):
+    """Refresh local source changes independently of active browser tabs."""
+    previous=None
+    while not stop.is_set():
+        try:
+            mark=tuple(path.stat().st_mtime_ns if path.exists() else 0 for path in
+                       (DB,DB.with_name(DB.name+'-wal')))
+            if mark!=previous:
+                query('All','',True)
+                previous=mark
+        except Exception:
+            traceback.print_exc()
+        stop.wait(3)
+
 def run(open_browser=False):
     import webbrowser
     port=int(os.getenv('PORT') or 0)
     with ThreadingHTTPServer(('127.0.0.1',port),Handler) as server:
         address=f'http://127.0.0.1:{server.server_port}/'
         print(f'Relay ({MODE}) {address}  |  Keep this terminal open.',flush=True)
+        stop=Event()
+        if MODE=='sqlite':
+            Thread(target=monitor,args=(stop,),daemon=True).start()
         if open_browser:
             webbrowser.open(address)
         try:
             server.serve_forever()
         except KeyboardInterrupt:
             pass
+        finally:stop.set()
 
 if __name__=='__main__':
     run()

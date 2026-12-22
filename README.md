@@ -14,7 +14,7 @@ Keep the terminal open. Both synthetic SQLite databases are generated locally on
 
 Open the Relay folder in VS Code. Select a Python 3.11+ interpreter and choose **Relay application** with F5, or run `python app.py`. Use the local address printed by Python. The packaged SQLite database runs offline using the Python standard library. No .env is required. The OS assigns an available port at startup. Set PORT only if you need a fixed port.
 
-The app uses data/relay.sqlite3 in read-only mode. Refresh rereads the database. Run `python storage.py` to verify every row against the generator. A missing database is created automatically. Existing files are preserved.
+The app uses data/operations-v3.sqlite3 in read-only mode. Refresh rereads the database. Run `python storage.py` to verify every row against the generator. A missing database is created automatically. Existing files are preserved.
 
 ## Client demonstration
 
@@ -43,7 +43,7 @@ For conversational questions in VS Code with Copilot Chat and custom agent suppo
 ## Databricks later
 
 1. Install `python -m pip install -r requirements.txt` and copy .env.example to .env. Enter the SQL warehouse hostname and HTTP path, workspace token, existing catalog and unused schema name. Keep .env private.
-2. Use **Seed fresh Databricks schema** or `python warehouse.py` once. This recreates the deterministic synthetic data in ten Delta tables, verifies all rows and runs the agents. It does not copy manual SQLite edits. The loader needs warehouse access and schema/table creation rights. Existing schemas are rejected. A failed run may leave a partial schema. Use `python warehouse.py --verify` for read-only verification.
+2. Use **Seed fresh Databricks schema** or `python warehouse.py` once. This recreates the deterministic synthetic data in twelve Delta tables, verifies all rows and runs the agents. It does not copy manual SQLite edits. The loader needs warehouse access and schema/table creation rights. Existing schemas are rejected. A failed run may leave a partial schema. Use `python warehouse.py --verify` for read-only verification.
 3. Set RELAY_SOURCE=databricks in .env and restart. The UI and CLI use the same source. Use RELAY_SOURCE=sqlite to return. Environment variables override .env. Avoid sharing the application outside loopback.
 
 ## Data contract
@@ -63,13 +63,28 @@ The generator adapts timing distributions and the connection probability curve f
 | flight.weight_balance | 120 | One load forecast and passenger count per leg |
 | Custom transfer_context | 1440 | One row per bag with partner, shift, handler, change flags, snapshot and synthetic recipient |
 | Custom delivery | 247 | USD delivery per affected bag |
-| Custom found_report | 64 | Tag and station for exact matching |
+| Custom found_report | 95 | Tag, flight, timestamp and bag attributes |
+| Custom transfer_manifest | 1320 | Transfer passenger journey and checked bag count |
+| Custom expense_claim | 247 | Interim expenses, verification and SDR review inputs |
 | Custom partner_message | 1241 | BSM and BTM receipt events for partner bags |
 
 The orchestrator in agents.py joins on baggage_item_id, flight_leg_id and ground_handler_id. register.json maps the Baggage worksheet to the reports. Transfer covers BG-01/02/04, load control BG-03, performance BG-05/13/14, handoff BG-06/07, prediction BG-08, passenger care BG-09, dispatch BG-10 and recovery BG-11/12. These are deterministic Python specialists with a fitted statistical model. No LLM account is needed.
 
-## Validation and boundaries
+## Operational checks and local data
 
-Run `python -m unittest` in SQLite mode. The fixture has 1,152 closed bags and 288 open bags at four stations. The KPI uses one passenger count per closed leg. The historical cohort includes 247 affected bags and 12,604 passengers. Snapshot time is fixed in UTC. Acceptance represents inbound transfer availability. Only scans at or before each snapshot enter prediction. Missing scans fall back to the transfer MCT. Closed bags include later outcome scans for analysis. Scan history uses current flight context. The logistic model trains on simulated closed-bag snapshots at refresh. Scores and thresholds are illustrative and unvalidated. Load margin is a simplified screening signal only.
+Run `python -m unittest` for the 14 scenario tests and integration suite. Run `python storage.py` to compare all 16,002 operational rows against the seed. The previous relay.sqlite3 is preserved. The new schema starts in its own database. Use a fresh Databricks schema, e.g. relay_demo_v3, when loading this version. Existing warehouse schemas are never replaced. The local server watches the SQLite source every three seconds. The UI polls reports every minute or on Refresh. Databricks snapshots refresh on demand. Simulated cancellations do not write new alerts or cases.
 
-This is a loopback demo for synthetic data. Snapshot alert drafts and tracing cases are computed in memory. No notifications, partner calls, WorldTracer updates or operational decisions are executed. Real deployment requires authenticated access, event ingestion, persistent case and alert handling, model validation and airline-approved rules. The adapter reads the entire small demo schema into memory.
+### Reading the reports
+
+- BG-01 to BG-04 compare planned and updated departures with connection requirements, detect scan gaps, flag low spare weight and handle flight changes. Demo targets are 10 minutes to screening, 20 to sorting, 25 to transfer and a 20-minute inactive interval outside planned holds. Loading is checked at departure. The synthetic flight duration is five hours. The closed audit checks unloading and carousel receipt separately. These local thresholds supplement [IATA tracking guidance](https://www.iata.org/en/programs/ops-infra/baggage/baggage-tracking). They are not compliance certification or safe loading limits.
+- BG-05 to BG-07 rank shifts by incident percentage, check BSM at drop and BTM within five minutes under the demo policy, and flag holds until released.
+- BG-08 trains a logistic model on 912 synthetic bags, with each bag weighted equally across drop, scans and snapshot. The 240 most recent closed bags are held out by day. The snapshot and drop metrics use the raw 25% threshold. Dispatch adds business overrides. The data are intentionally risk-enriched. Use the model only for demonstration. Real-world deployment requires airline outcomes and independent calibration.
+- BG-09 and BG-10 use the local inbox and dispatch queue. Select a tag to choose delivery or pickup. A notification is stored once per synthetic journey tag. The original 120,000-journey portfolio uses separate tags.
+- BG-11 adds compensation, interim expenses and delivery in USD. Receipt exceptions go to manual review. For the synthetic applicable journeys, the review reference is 1,519 SDR per passenger from 28 December 2024 under [ICAO's revised limits](https://www.icao.int/news/international-air-travel-liability-limits-set-increase-enhancing-customer-compensation-0). The example USD 1.35 per SDR is a scenario assumption. Delivery costs are separate from the passenger reference check. Costs are never truncated and the app does not determine entitlement. Applicability, special declarations, policy exceptions and conversion dates need professional review.
+- BG-12 stores tracing cases, matches unique tags with consistent attributes, and proposes untagged candidates using flight, brand, style, colour and time. Ambiguous matches require review. Enter a reviewer, verify identity and then record a return, or escalate. User-entered names are not authenticated identities.
+- BG-13 attributes each first recorded damage or pilferage observation to a handling point and its previous custody point, without assigning blame.
+- BG-14 uses distinct passenger journeys with closed transfer bags. The fixture covers 1,152 bags for 1,056 passenger journeys, with 247 distinct affected bags. This rate is for the stress-test cohort only. The 12,604 flight-wide passenger count is excluded. Overview uses a separate historical rate per 1,000 bags.
+
+### Integration boundary
+
+data/workflow.sqlite3 is a local ledger. The app does not send emails, issue payments or submit claims. Each event is also staged in a durable outbox. `python bridge.py alerts` and `python bridge.py tracing` show pending batch sizes. The optional --send switch is for explicitly approved HTTPS middleware only. It posts JSON with id, event and payload, a bearer token and Idempotency-Key. The receiver must deduplicate retries. HTTP 2xx indicates acceptance by the bridge, not a passenger read receipt or a verified WorldTracer update. Provision and test your own messaging and SITA integration before using live systems. Do not forward the synthetic queue to production.

@@ -66,7 +66,8 @@ def answer(request,data,scope,local=False,only=None):
             if not tag and not flight:lines.append(r['id']+' · No matching records.')
             continue
         if i==14:
-            line=f"{first['Bags']} mishandled bags across {first['Passengers']:,} passengers ({first['Per_1000']} per 1,000)."
+            line=f"{first['Bags']} mishandled bags across {first['Passengers']:,} synthetic transfer passengers ({first['Per_1000']} per 1,000)."
+            if not first['Passengers']:line='No closed transfers in this selection.'
             if len(rows)>1:line+=f" Leading cause: {rows[1]['Cause']} ({rows[1]['Bags']})."
         elif i==11:
             entry['usd']=sum(x['USD'] for x in rows)

@@ -13,7 +13,7 @@ def session():
     missing=[k for k in required if not os.getenv('DATABRICKS_'+k)]
     if missing:raise RuntimeError('Missing Databricks settings in .env: '+', '.join(missing))
     catalog, schema = (os.environ['DATABRICKS_'+k] for k in ('CATALOG','SCHEMA'))
-    if not all(re.fullmatch('[A-Za-z_][A-Za-z_0-9]*',s) for s in (catalog,schema)):
+    if not all(re.fullmatch('[A-Za-z_][A-Za-z_0-9-]*',s) for s in (catalog,schema)):
         raise ValueError('Use simple catalog and schema names')
     with sql.connect(server_hostname=os.environ['DATABRICKS_SERVER_HOSTNAME'],
                      http_path=os.environ['DATABRICKS_HTTP_PATH'],
@@ -56,10 +56,15 @@ def read():
 
 def verify(data):
     from agents import orchestrate
+    from decimal import Decimal
     expected=generate()
     for name,rows in expected.items():
         pk=next(iter(MODEL[name]))
-        if sorted(rows,key=lambda r:r[pk])!=sorted(data[name],key=lambda r:r[pk]):
+        def canonical(records):
+            return [tuple(Decimal(str(r[k])) if t.startswith('DECIMAL') else r[k]
+                          for k,t in MODEL[name].items())
+                    for r in sorted(records,key=lambda r:r[pk])]
+        if canonical(rows)!=canonical(data[name]):
             raise ValueError(f'{name} differs from the deterministic seed')
     reports=orchestrate(data)['reports']
     if len(reports)!=14 or not all(r['rows'] for r in reports):

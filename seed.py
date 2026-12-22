@@ -22,6 +22,7 @@ STATIONS = ['DEL','BOM','BLR','DXB']
 def generate():
     rng = Random(71)
     events = Random(123)
+    extra = Random(522)
     data = {t: [] for t in MODEL}
     def add(table,*args):
         data[table].append(dict(zip(MODEL[table],args,strict=True)))
@@ -54,18 +55,23 @@ def generate():
             missing=rng.random()<.17
             stale=rng.random()<.16
             point='Transfer' if not missing else 'Induction'
-            add('baggage_item',b,leg,b,tag,'Open' if active else 'Closed','Hold' if hold else 'Clear',start,partner!='Direct')
-            add('transfer_context',b,handler,partner,gate,swap,now,'P'+str(b)+'@example.invalid','Day' if j<6 else 'Night',mct)
+            pax=b-1 if j==11 else b
+            if j!=11:add('transfer_manifest',pax,leg,pax,2 if j==10 else 1)
+            profile=(extra.choice(['Black','Blue','Red','Grey']),extra.choice(['Hard','Soft','Duffel']),extra.choice(['Metro','Wave','Vista']))
+            add('baggage_item',b,leg,pax,tag,'Open' if active else 'Closed','Hold' if hold else 'Clear',start,partner!='Direct')
+            add('transfer_context',b,handler,partner,gate,swap,now,'P'+str(b)+'@example.invalid','Day' if j<6 else 'Night',mct,
+                now-timedelta(minutes=7),now-timedelta(minutes=9),start+timedelta(minutes=5),*profile)
             if partner!='Direct':
                 add('partner_message',2*b-1,b,'BSM',start)
-                if complete:add('partner_message',2*b,b,'BTM',start+timedelta(minutes=1))
+                if complete:add('partner_message',2*b,b,'BTM',start+timedelta(minutes=8 if b%13==0 else 1))
             seq=0
             def scan(point,when,result='OK',airport=station):
                 nonlocal seq
                 seq+=1
-                add('baggage_scan',10*b+seq,b,point,when,mct,seq,result,airport+'-'+point[:3].upper()+'-'+str(1+j%4))
+                add('baggage_scan',10*b+seq,b,point,when,mct,seq,result,airport+'-'+point[:3].upper()+'-'+str(1+j%4),handler if airport==station else handler%3+1,'Clear')
             scan('Drop',start)
             screening=min(age-5,timing(events,5,.35))
+            data['transfer_context'][-1]['screening_update_at']=start+timedelta(minutes=screening)
             sorting=max(screening+1,timing(events,15,.30))
             if not stale:
                 if screening<=age:
@@ -74,7 +80,8 @@ def generate():
                     if sorting<age-4:scan('Sorted',start+timedelta(minutes=sorting))
                     scan(point,now-timedelta(minutes=4))
             if active:
-                if j==0 or stale:add('found_report',b,tag,station)
+                if j==0 or stale or missing:
+                    add('found_report',b,tag if b%3 else '',station,*profile,leg,now-timedelta(minutes=1))
                 continue
             etd=data['flight_leg'][-1]['estimated_departure_time']
             margin=(etd-start).total_seconds()/60-mct
@@ -86,6 +93,7 @@ def generate():
                 cause='Disruption' if status=='Cancelled' else 'Connection' if missed else rng.choice(causes) if causes else 'Handling'
                 kind='Late' if missed or status=='Cancelled' else rng.choice(['Late','Late','Lost','Damage','Pilferage'])
                 add('baggage_irregularity',b,b,kind,cause,rng.randint(40,400),'USD','WT'+str(b))
+                add('expense_claim',b,extra.randint(15,95) if kind=='Late' else 0,b%7!=0,True,b%89==0,1.35)
                 add('delivery',b,rng.randint(15,80) if kind=='Late' else 0)
             if kind=='Lost':continue
             if hold:scan('Released',now+timedelta(minutes=1))
@@ -99,4 +107,8 @@ def generate():
             for point,median,sigma in [('Unloaded',10,.30),('Carousel',25,.25),('Claimed',40,.20)]:
                 minute=max(minute+1,timing(events,median,sigma))
                 scan(point,arrival+timedelta(minutes=minute),airport=dest)
+            if kind in ('Damage','Pilferage'):
+                chain=data['baggage_scan'][-seq:]
+                chosen=extra.choice([k for k,x in enumerate(chain) if x['scan_point_type'] in ('Loaded','Unloaded','Carousel')])
+                for record in chain[chosen:]:record['observed_condition']=kind
     return data

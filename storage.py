@@ -5,7 +5,7 @@ import os
 import sqlite3
 from seed import ROOT,MODEL,generate
 
-DB=ROOT/'data'/'relay.sqlite3'
+DB=ROOT/'data'/'operations-v3.sqlite3'
 if (ROOT/'.env').exists():
     for line in (ROOT/'.env').read_text(encoding='utf-8-sig').splitlines():
         key,sep,value=line.partition('=')
@@ -40,7 +40,7 @@ def create(path=DB):
                 clause=f'{col} {affinity} NOT NULL'
                 if i==0:clause+=' PRIMARY KEY'
                 if (table,col) in UNIQUE:clause+=' UNIQUE'
-                if col in REFERENCES and not REFERENCES[col].startswith(table+'('):
+                if not (table=='found_report' and col=='bag_tag_number') and col in REFERENCES and not REFERENCES[col].startswith(table+'('):
                     clause+=' REFERENCES '+REFERENCES[col]
                 if kind=='BOOLEAN':clause+=f' CHECK ({col} IN (0,1))'
                 fields.append(clause)

@@ -22,3 +22,8 @@ body{--orange:#78482e;--light:#f6efe7;--edge:#e7e2db;--ink:#241e1b;--coffee:#734
 .spark a small{position:absolute;bottom:-19px;left:0;right:0;color:#685348;font-size:10px}
 .spark:has(small){margin-bottom:26px}
 @media print{.still .plane,.plane,.handle{display:none}.w-brief a,#focus{display:none}.headline{margin:0}.w-money p{font-size:11px}#widgets .w-brief .brief{font-size:15px}.trend,.geo{height:160px}}
+
+#desk:not(:empty){background:#faf6f2;border:1px solid #e2d3c6;padding:14px;margin-bottom:16px;border-radius:12px}
+#desk :is(small,b){display:block;margin:9px 0}#desk button{margin:5px 4px 8px 0}
+#desk input{display:block;width:100%}#desk details{font-size:12px;margin-top:8px}#desk summary{cursor:pointer}
+#results h3{margin:12px 0}#results td{max-width:420px;overflow-wrap:anywhere}

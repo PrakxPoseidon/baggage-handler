@@ -12,7 +12,7 @@ class ChatTests(unittest.TestCase):
     def test_local(self):
         with patch.object(chat,'PROVIDER','local'):
             result=chat.answer({'question':'Which bags need priority handling?'},self.data,'All')
-            self.assertIn('107 high-priority',result['answer'])
+            self.assertIn('108 high-priority',result['answer'])
             self.assertEqual(result['agents'],['Dispatch'])
             self.assertIn('7120001240',chat.answer({'question':'Investigate bag 7120001240'},self.data,'All')['answer'])
 

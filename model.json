@@ -1,5 +1,5 @@
 {
-  "_notice": "Modified projection of Databricks Airlines v1 ECM, copyright (2025) Databricks, Inc. Columns reduced, domains flattened, three custom tables added. See LICENSE.md and NOTICE.md.",
+  "_notice": "Modified projection of Databricks Airlines v1 ECM, copyright (2025) Databricks, Inc. Columns reduced, domains flattened, custom operational extensions added. See LICENSE.md and NOTICE.md.",
   "ground_handler": {
     "ground_handler_id": "BIGINT",
     "handler_name": "STRING"
@@ -43,7 +43,9 @@
     "minimum_connect_time_minutes": "INT",
     "scan_sequence_number": "INT",
     "scan_result_status": "STRING",
-    "scan_device_code": "STRING"
+    "scan_device_code": "STRING",
+    "ground_handler_id": "BIGINT",
+    "observed_condition": "STRING"
   },
   "baggage_irregularity": {
     "baggage_irregularity_id": "BIGINT",
@@ -63,7 +65,13 @@
     "snapshot_at": "TIMESTAMP",
     "contact": "STRING",
     "shift_name": "STRING",
-    "minimum_minutes": "INT"
+    "minimum_minutes": "INT",
+    "flight_update_at": "TIMESTAMP",
+    "load_update_at": "TIMESTAMP",
+    "screening_update_at": "TIMESTAMP",
+    "bag_color": "STRING",
+    "bag_style": "STRING",
+    "bag_brand": "STRING"
   },
   "delivery": {
     "baggage_item_id": "BIGINT",
@@ -72,12 +80,31 @@
   "found_report": {
     "report_id": "BIGINT",
     "bag_tag_number": "STRING",
-    "station": "STRING"
+    "station": "STRING",
+    "bag_color": "STRING",
+    "bag_style": "STRING",
+    "bag_brand": "STRING",
+    "flight_leg_id": "BIGINT",
+    "found_at": "TIMESTAMP"
   },
   "partner_message": {
     "message_id": "BIGINT",
     "baggage_item_id": "BIGINT",
     "message_type": "STRING",
     "received_at": "TIMESTAMP"
+  },
+  "transfer_manifest": {
+    "manifest_id": "BIGINT",
+    "flight_leg_id": "BIGINT",
+    "pax_profile_id": "BIGINT",
+    "checked_bags": "INT"
+  },
+  "expense_claim": {
+    "baggage_item_id": "BIGINT",
+    "interim_expense_usd": "DECIMAL(15,2)",
+    "receipt_verified": "BOOLEAN",
+    "mc99_applicable": "BOOLEAN",
+    "special_declaration": "BOOLEAN",
+    "usd_per_sdr": "DECIMAL(12,6)"
   }
 }
