@@ -26,7 +26,7 @@ The route map uses simplified [Natural Earth land outlines](https://www.naturale
 
 ## Free-only chat
 
-Local reports work without credentials. Optionally create a dedicated [Google AI Studio](https://aistudio.google.com/apikey) key. Check that its [project](https://aistudio.google.com/projects) is on Free Tier and has no billing linked. Relay cannot verify the billing status from the key. Never enable billing on this project. Run `python setup_ai.py` to enter and test the key privately. Restart Relay and select Gemini Free Tier. The server uses only GEMINI_FREE_API_KEY with gemini-3.1-flash-lite. Quota errors return local reports. No paid fallback is configured. Free-tier prompts may be used to improve Google products. Use synthetic data only.
+Local reports work without credentials. Optionally create a dedicated [Google AI Studio](https://aistudio.google.com/apikey) key. Check that its [project](https://aistudio.google.com/projects) is on Free Tier and has no billing linked. Relay cannot verify the billing status from the key. Never enable billing on this project. Run `python setup_ai.py` to enter the key at the hidden prompt, then type FREE to confirm an unbilled project. This saves the key locally and opens a fresh Relay tab. The Key configured label confirms presence only. Run `python setup_ai.py --check` separately to test using one small request. The server uses only GEMINI_FREE_API_KEY with gemini-3.1-flash-lite. Quota errors return local reports. No paid fallback is configured. Free-tier prompts may be used to improve Google products. Use synthetic data only.
 
 ## Browser chat
 

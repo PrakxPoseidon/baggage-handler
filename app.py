@@ -178,7 +178,7 @@ def run(open_browser=False):
         if MODE=='sqlite':
             Thread(target=monitor,args=(stop,),daemon=True).start()
         if open_browser:
-            webbrowser.open(address)
+            webbrowser.open(address+('chat?setup=1' if os.getenv('RELAY_OPEN_CHAT')=='1' else ''))
         try:
             server.serve_forever()
         except KeyboardInterrupt:

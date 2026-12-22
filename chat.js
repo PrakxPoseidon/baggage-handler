@@ -63,7 +63,7 @@ function ready(){
  if(state!==lastScope)resetChat();
  lastScope=state;
  if(!started){
-  provider.value=localStorage.relayProvider||data.provider;
+  provider.value=url.has('setup')?data.provider:(localStorage.relayProvider||data.provider);
   if(!provider.value)provider.value='local';
   const historyBox=el($('.rail'),'section','');el(historyBox,'h3','Saved investigations');
   el(historyBox,'div','').id='history';historyMenu();

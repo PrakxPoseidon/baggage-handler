@@ -3,7 +3,6 @@ import argparse
 from getpass import getpass
 import os
 from pathlib import Path
-import re
 import sys
 import tempfile
 from urllib.error import HTTPError
@@ -67,36 +66,41 @@ def main():
     if not sys.stdin.isatty():
         print('Open a local terminal and run python setup_ai.py')
         return 1
-    print('Enter keys only here. Input is hidden. Enter skips a provider.')
-    print('Only use a Google AI Studio project marked Free Tier with no billing linked. A short test uses free quota.')
+    print('Use a NEW key from a Google AI Studio Free Tier project with no billing linked.')
+    print('This step saves the key locally. It makes no API requests.')
     updates = {}
     for name,(variable,url) in CONSOLES.items():
         print(name, url)
         if not args.no_browser:
             webbrowser.open_new_tab(url)
-        print('Check the project tier at https://aistudio.google.com/projects')
-        if input('Type FREE only if this project has no billing enabled: ').strip()!='FREE':
-            continue
-        key = getpass(variable+' (hidden): ').strip()
-        if not key:
-            continue
-        if not re.fullmatch(r'[A-Za-z0-9_.-]{12,512}',key):
-            print('Unexpected key format. Existing settings preserved.')
-            continue
-        previous = os.environ.get(variable)
-        os.environ[variable] = key
-        if check(name):
-            updates[variable] = key
-        elif previous is not None:
-            os.environ[variable] = previous
-        else:
-            del os.environ[variable]
+        print('Check your project at https://aistudio.google.com/projects')
+        print('Paste ONLY the key below, then press Enter. Nothing will appear while you paste.')
+        while True:
+            key = getpass('Gemini key (hidden, Enter alone cancels): ').strip()
+            key = key.removeprefix(variable+'=').strip().strip('"').strip("'")
+            if not key:
+                print('Cancelled. No settings changed.')
+                return 1
+            if 12<=len(key)<=512 and key.isascii() and key.isprintable() and ' ' not in key:
+                break
+            print('That does not look like a key. Paste the complete key from AI Studio.')
+        if getpass('Confirm Free Tier with billing OFF. Type FREE and press Enter (hidden): ').strip().upper()!='FREE':
+            print('Free Tier not confirmed. No key saved.')
+            return 1
+        updates[variable] = key
     if not updates:
         print('No settings changed.')
         return 0
     updates['LLM_PROVIDER'] = 'gemini'
     save_settings(storage.ROOT/'.env', updates)
-    print('Saved verified keys locally. Restart Relay and select Gemini Free Tier in Agent chat.')
+    print('Saved locally in',storage.ROOT/'.env')
+    print('No connection test performed. Use python setup_ai.py --check to test separately.')
+    print('Opening a fresh Relay server. Use the new browser tab and keep this terminal open.')
+    import subprocess
+    env=os.environ.copy()
+    env.update(updates)
+    env['RELAY_OPEN_CHAT']='1'
+    return subprocess.call([sys.executable,'-B',str(storage.ROOT/'start_relay.py')],env=env)
     return 0
 
 
