@@ -30,14 +30,14 @@ class StudioTests(unittest.TestCase):
             self.assertEqual(conn.execute('PRAGMA integrity_check').fetchone()[0],'ok')
 
     def test_story(self):
-        q={'route':'DXB-LHR','start':'2026-09'}
+        q={'route':'JED-LHR','start':'2026-09'}
         d=pf.dashboard(q)
         self.assertEqual(d['comparison']['issues'],38)
         self.assertEqual(d['totals']['issues'],129)
         filtered=pf.dashboard(dict(q,cause='Partner handoff'))
         self.assertEqual(filtered['totals']['bags'],2133)
         self.assertEqual(filtered['totals']['issues'],79)
-        self.assertEqual(pf.dashboard({'route':'DXB-LHR','kind':'Damage','cause':'Missed scan','start':'2026-12'})['totals']['issues'],len(pf.export({'route':'DXB-LHR','kind':'Damage','cause':'Missed scan','start':'2026-12'})))
+        self.assertEqual(pf.dashboard({'route':'JED-LHR','kind':'Damage','cause':'Missed scan','start':'2026-12'})['totals']['issues'],len(pf.export({'route':'JED-LHR','kind':'Damage','cause':'Missed scan','start':'2026-12'})))
 
     def test_approval(self):
         with pf.db() as con:
@@ -58,7 +58,7 @@ class StudioTests(unittest.TestCase):
 
     def test_chat_stream(self):
         events=[]
-        req=dict(question='Compare Dubai to London in September to December 2026',provider='local')
+        req=dict(question='Compare Jeddah to London in September to December 2026',provider='local')
         r=investigate.run(req,query,events.append)
         self.assertIn('129 incidents',r['answer'])
         self.assertIn('38 incidents',r['answer'])

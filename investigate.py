@@ -22,7 +22,7 @@ def plan(req,available):
     if flight and historic:q['route']=pf.ROUTES[int(flight[1])-500]
     if tag and historic:q={'tag':tag[1]}
     elif not follow:q.pop('tag',None)
-    aliases={'DEL':'delhi','BOM':'mumbai','BLR':'bengaluru|bangalore','DXB':'dubai','LHR':'london','FRA':'frankfurt','SIN':'singapore'}
+    aliases={'RUH':'riyadh|الرياض','DMM':'dammam','MED':'madinah|medina','JED':'jeddah|جدة','LHR':'london','FRA':'frankfurt','SIN':'singapore'}
     airports=[a for a,k in aliases.items() if re.search(r'\b('+a.lower()+'|'+k+r')\b',text)]
     origins=[a for a in airports if a in pf.STATIONS]
     dests=[a for a in airports if a not in pf.STATIONS]

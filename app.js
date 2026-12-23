@@ -14,7 +14,7 @@ const activeLink=chatting?'#talk':'#home';
 $(activeLink).className='current';
 selected=Math.min(14,Math.max(1,parseInt(url.get('report'))||10));
 cancel=url.get('cancel')||'';
-for(const s of ['DEL','BOM','BLR','DXB'])el($('#station'),'option',s);
+for(const s of ['RUH','DMM','MED','JED'])el($('#station'),'option',s);
 for(const k of ['station','destination']){
   const control=$('#'+k);
   control.value=url.get(k)||'All';
@@ -68,7 +68,7 @@ function network(active=[],message='Ready'){
     const y=23+46*(i%4),right=i>3,x=right?294:106;
     const path='M200 92 C'+(right?254:146)+' 92 '+(right?242:158)+' '+y+' '+x+' '+y;
     const on=active.includes(name);
-    svg.insertAdjacentHTML('beforeend','<path d="'+path+'" fill="none" stroke="'+(on?'#8e502e':'#d4d4d4')+'" stroke-width="1.5"/>'+(on?'<circle r="4" fill="#8e502e"><animateMotion dur="1.4s" repeatCount="indefinite" path="'+path+'" /></circle>':''));
+    svg.insertAdjacentHTML('beforeend','<path d="'+path+'" fill="none" stroke="'+(on?'#00753c':'#d4d4d4')+'" stroke-width="1.5"/>'+(on?'<circle r="4" fill="#00753c"><animateMotion dur="1.4s" repeatCount="indefinite" path="'+path+'" /></circle>':''));
     const btn=el(map,'button',name,()=>{if(name==='Cause analysis'){location.href='/?view=Analyst';return}if(data)openReport(data.reports.findIndex(r=>r.agent===name)+1)});
     btn.style.top=(y/184*100)+'%';btn.style[right?'right':'left']='0';btn.classList.toggle('lit',on);
   });

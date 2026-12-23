@@ -142,7 +142,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.wfile.write(body)
                 return
             mime='application/json'
-        elif u.path in ('/','/operations','/chat','/app.js','/chat.js','/style.css','/studio.css','/studio.js','/coast.svg','/nav.js'):
+        elif u.path in ('/','/operations','/chat','/app.js','/chat.js','/style.css','/studio.css','/studio.js','/coast.svg','/saudia.svg','/nav.js'):
             page={'/':'studio.html','/chat':'chat.html','/operations':'index.html'}.get(u.path,u.path[1:])
             body=(ROOT/page).read_bytes()
             mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml'}[os.path.splitext(page)[1]]

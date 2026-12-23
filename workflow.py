@@ -3,7 +3,7 @@ import json,sqlite3
 from contextlib import contextmanager,closing
 from seed import ROOT
 
-DB=ROOT/'data'/'workflow.sqlite3'
+DB=ROOT/'data'/'saudia-workflow.sqlite3'
 
 @contextmanager
 def connection():

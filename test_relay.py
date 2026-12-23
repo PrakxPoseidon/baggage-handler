@@ -10,7 +10,7 @@ class RelayTests(unittest.TestCase):
         from unittest.mock import patch
         temp=tempfile.TemporaryDirectory()
         cls.addClassCleanup(temp.cleanup)
-        mocked=patch.object(workflow,'DB',Path(temp.name)/'workflow.sqlite3')
+        mocked=patch.object(workflow,'DB',Path(temp.name)/'saudia-workflow.sqlite3')
         mocked.start()
         cls.addClassCleanup(mocked.stop)
         assert MODE=='sqlite'

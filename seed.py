@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent
 MODEL = json.loads((ROOT/'model.json').read_text())
 MODEL.pop('_notice')
 NOW = datetime(2026, 12, 20, 12)
-STATIONS = ['DEL','BOM','BLR','DXB']
+STATIONS = ['RUH','DMM','MED','JED']
 
 def generate():
     rng = Random(71)
@@ -51,7 +51,7 @@ def generate():
             hold=rng.random()<.09
             age=rng.randint(12,56)
             start=now-timedelta(minutes=age)
-            mct=90 if station=='DXB' else 45
+            mct=90 if station=='JED' else 45
             missing=rng.random()<.17
             stale=rng.random()<.16
             point='Transfer' if not missing else 'Induction'

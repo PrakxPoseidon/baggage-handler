@@ -5,7 +5,7 @@ import os
 import sqlite3
 from seed import ROOT,MODEL,generate
 
-DB=ROOT/'data'/'operations-v3.sqlite3'
+DB=ROOT/'data'/'saudia-operations.sqlite3'
 if (ROOT/'.env').exists():
     for line in (ROOT/'.env').read_text(encoding='utf-8-sig').splitlines():
         key,sep,value=line.partition('=')

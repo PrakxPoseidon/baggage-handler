@@ -8,8 +8,8 @@ const panels=[['trend','map','brief','money','mix'],['map','rank','flow','trend'
 const query=new URLSearchParams(location.search);
 let mode=Math.max(0,views.indexOf(query.get('view'))),data,seq=0,sort='balance',desc=true;
 const months=Array.from({length:24},(_,i)=>(2025+Math.floor(i/12))+'-'+String(i%12+1).padStart(2,'0'));
-const routes=['DEL','BOM','BLR','DXB'].flatMap(x=>['FRA','LHR','SIN'].map(y=>x+'-'+y));
-const palette=['#693a25','#9c6040','#bd865c','#d5a878','#847b68','#c4bcaa'];
+const routes=['RUH','DMM','MED','JED'].flatMap(x=>['FRA','LHR','SIN'].map(y=>x+'-'+y));
+const palette=['#006631','#1373a6','#329972','#6ba6c7','#245746','#92bea8'];
 function label(m){return new Date(m+'-01T12:00:00Z').toLocaleDateString('en-GB',{month:'short',year:'numeric',timeZone:'UTC'})}
 function options(id,vals){
  const node=$('#'+id);
@@ -59,7 +59,7 @@ function chart(){
  if(!a.length)return '';
  const w=670,h=238,max=Math.ceil(Math.max(...a.map(x=>x.issues),4)/4)*4;
  const x=i=>42+(a.length===1?300:600*i/(a.length-1)),y=v=>196-164*v/max;
- let html='<svg class="trend" viewBox="0 0 '+w+' '+h+'"><defs><linearGradient id="shade" x2="0" y2="1"><stop stop-color="#af6a3e" stop-opacity=".27"/><stop offset="1" stop-color="#af6a3e" stop-opacity=".02"/></linearGradient></defs>';
+ let html='<svg class="trend" viewBox="0 0 '+w+' '+h+'"><defs><linearGradient id="shade" x2="0" y2="1"><stop stop-color="#048e53" stop-opacity=".27"/><stop offset="1" stop-color="#048e53" stop-opacity=".02"/></linearGradient></defs>';
  for(let i=0;i<=4;i++){let v=i*max/4;html+='<text x="6" y="'+(y(v)+4)+'">'+v+'</text><path class="axis" d="M38 '+y(v)+'H658"/>'}
  const points=a.map((v,i)=>x(i)+' '+y(v.issues)).join(' L');
  html+='<path fill="url(#shade)" d="M'+points+'V196H'+x(0)+'Z"/><path class="draw" pathLength="1" d="M'+points+'"/>';
@@ -70,7 +70,7 @@ function chart(){
  return html+'</svg>';
 }
 function geo(){
- const loc={DEL:[77,28],DXB:[55,25],BLR:[77,13],BOM:[73,19],LHR:[-.5,51],SIN:[104,1],FRA:[8,50]};
+ const loc={RUH:[46.7,24.96],JED:[39.16,21.68],MED:[39.7,24.55],DMM:[49.8,26.47],LHR:[-.5,51],SIN:[104,1],FRA:[8,50]};
  const point=a=>[(loc[a][0]+15)*5,(68-loc[a][1])*6];
  let html='<svg class="geo" viewBox="0 42 654 404"><image href="/coast.svg" width="685" height="468"/>';
  const used=new Set();
@@ -82,8 +82,8 @@ function geo(){
  html+='<g tabindex="0" role="button" data-k="route" data-v="'+r.label+'" data-hint="'+r.label+' · '+r.rate+' per 1k · '+r.issues+' incidents"><path d="'+d+'" stroke="transparent" stroke-width="13" fill="none"/><path d="'+d+'" class="route" style="stroke-width:'+Math.max(1,Math.min(6,r.rate/6))+'"/>'+(r===top.at(-1)?'<path class="plane" d="M16 0Q14 -2 10 -2L3 -2L-4 -14L-7 -14L-4 -2L-11 -1.6L-14 -6L-16 -6L-14 0L-16 6L-14 6L-11 1.6L-4 2L-7 14L-4 14L3 2L10 2Q14 2 16 0Z"><animateMotion rotate="auto" dur="5s" repeatCount="indefinite" path="'+d+'"/></path>':'')+'</g>';
  }
  for(const a of used){
- let [x,y]=point(a);const dx=['DXB','BOM','LHR','SIN'].includes(a)?-11:11;
- html+='<circle cx="'+x+'" cy="'+y+'" r="6"/><text x="'+(x+dx)+'" y="'+(y+6)+'" text-anchor="'+(dx<0?'end':'start')+'">'+a+'</text>'
+ let [x,y]=point(a);const [dx,dy]=({JED:[-28,20],MED:[-36,-14],DMM:[27,-18],RUH:[30,20],LHR:[-12,-9],SIN:[-14,4],FRA:[12,12]})[a];html+='<line x1="'+x+'" y1="'+y+'" x2="'+(x+dx)+'" y2="'+(y+dy)+'" stroke="#006631"/>';
+ html+='<circle cx="'+x+'" cy="'+y+'" r="6"/><text x="'+(x+dx)+'" y="'+(y+dy+5)+'" text-anchor="'+(dx<0?'end':'start')+'">'+a+'</text>'
  }
  return html+'</svg>';
 }
@@ -222,7 +222,7 @@ $('#layout').onclick=customize;$('#reset').onclick=()=>preset({});
 $('#dismiss').onclick=()=>$('#drawer').close();
 $('#pdf').onclick=()=>window.print();
 $('#tour').onclick=()=>{
- modal('<small>GUIDED DEMO &nbsp; / &nbsp; 04 MONTHS</small><h2>Dubai to London</h2><p>Investigate the rise in partner handoff failures between September and December 2026.</p><div class="step">1 · Explore the route and identify its main driver.</div><div class="step">2 · Open Investigator and select an unresolved bag.</div><div class="step">3 · Review its history in chat, then assign a local owner.</div><button class="action" id="begin">Explore DXB → LHR</button>');
- $('#begin').onclick=()=>{mode=1;$('#drawer').close();preset({start:'2026-09',route:'DXB-LHR'})};
+ modal('<small>GUIDED DEMO &nbsp; / &nbsp; 04 MONTHS</small><h2>Jeddah to London</h2><p>Investigate the rise in partner handoff failures between September and December 2026.</p><div class="step">1 · Explore the route and identify its main driver.</div><div class="step">2 · Open Investigator and select an unresolved bag.</div><div class="step">3 · Review its history in chat, then assign a local owner.</div><button class="action" id="begin">Explore JED → LHR</button>');
+ $('#begin').onclick=()=>{mode=1;$('#drawer').close();preset({start:'2026-09',route:'JED-LHR'})};
 };
 load().then(()=>{if(/^\d{10}$/.test(query.get('open')||''))openCase(query.get('open'))});

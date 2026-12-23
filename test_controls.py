@@ -19,7 +19,7 @@ class Controls(unittest.TestCase):
     def setUp(self):
         temp=TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        db=patch.object(workflow,'DB',Path(temp.name)/'workflow.sqlite3')
+        db=patch.object(workflow,'DB',Path(temp.name)/'saudia-workflow.sqlite3')
         db.start()
         self.addCleanup(db.stop)
         self.source=generate()
@@ -136,8 +136,8 @@ class Controls(unittest.TestCase):
             finally:app.report.cache_clear()
 
     def test_10_station(self):
-        r=orchestrate(self.source,'DEL')['reports']
-        self.assertTrue(all(x['Station']=='DEL' and x['Action'] for x in r[9]['rows']))
+        r=orchestrate(self.source,'RUH')['reports']
+        self.assertTrue(all(x['Station']=='RUH' and x['Action'] for x in r[9]['rows']))
         self.assertEqual({x['Tag'] for x in r[9]['rows']},{x['Tag'] for x in r[7]['rows'] if x['Priority']=='High'})
 
     def test_11_passenger_cap(self):
@@ -164,8 +164,8 @@ class Controls(unittest.TestCase):
         cases=self.reports[12]
         self.assertEqual(sum(r['Reports'] for r in cases),sum(x['irregularity_type_code'] in ('Damage','Pilferage') for x in self.source['baggage_irregularity']))
         self.assertTrue(all(x['Observed'] in ('Loaded','Unloaded','Carousel') for x in cases))
-        chain=[dict(observed_condition='Clear',scan_point_type='Sorted'),dict(observed_condition='Damage',scan_point_type='Loaded',ground_handler_id=3,scan_device_code='DEL-1')]
-        self.assertEqual(controls.attribution(chain,'Damage'),('Sorted','Loaded',3,'DEL'))
+        chain=[dict(observed_condition='Clear',scan_point_type='Sorted'),dict(observed_condition='Damage',scan_point_type='Loaded',ground_handler_id=3,scan_device_code='RUH-1')]
+        self.assertEqual(controls.attribution(chain,'Damage'),('Sorted','Loaded',3,'RUH'))
 
     def test_14_manifest(self):
         k=self.reports[13]

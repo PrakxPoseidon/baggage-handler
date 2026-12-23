@@ -1,3 +1,7 @@
+## Saudia client concept
+
+Run Start Relay.cmd on Windows or python start_relay.py. This independent prototype uses synthetic records, illustrative routes and USD costs. It does not represent Saudia performance. Logo via https://en.wikipedia.org/wiki/File:Logo_of_Saudia.svg . Saudia retains its brand rights.
+
 # Relay | Baggage operations
 
 ## Quick start
@@ -14,13 +18,13 @@ Keep the terminal open. Both synthetic SQLite databases are generated locally on
 
 Open the Relay folder in VS Code. Select a Python 3.11+ interpreter and choose **Relay application** with F5, or run `python app.py`. Use the local address printed by Python. The packaged SQLite database runs offline using the Python standard library. No .env is required. The OS assigns an available port at startup. Set PORT only if you need a fixed port.
 
-The app uses data/operations-v3.sqlite3 in read-only mode. Refresh rereads the database. Run `python storage.py` to verify every row against the generator. A missing database is created automatically. Existing files are preserved.
+The app uses data/saudia-operations.sqlite3 in read-only mode. Refresh rereads the database. Run `python storage.py` to verify every row against the generator. A missing database is created automatically. Existing files are preserved.
 
 ## Client demonstration
 
-Select Demo on Overview. The Dubai to London cohort compares Sep to Dec 2026 with the same four months of 2025. Select Review partner handoff cases. Open tag 8040117515 and investigate it in chat. The $784 claim starts unassigned on a fresh copy. A different named reviewer must approve before partial or full simulated recovery. No identity verification, payments or external notifications occur.
+Select Demo on Overview. The Jeddah to London cohort compares Sep to Dec 2026 with the same four months of 2025. Select Review partner handoff cases. Open tag 8040117515 and investigate it in chat. The $784 claim starts unassigned on a fresh copy. A different named reviewer must approve before partial or full simulated recovery. No identity verification, payments or external notifications occur.
 
-Overview uses a separate synthetic SQLite portfolio of 120,000 bag journeys for 2025 and 2026. Its rate is incidents per 1,000 bags. Operations retains the original 14 checks and the per-passenger KPI. Do not add these two cohorts together. Portfolio activity is saved in data/portfolio.sqlite3 and remains local even in Databricks mode. Use a fresh extracted copy for a repeatable demo. The three Overview views have persistent panel settings on the same browser origin. A random port creates a new origin on restart. Use a fixed accessible PORT in .env to reuse preferences and saved investigations.
+Overview uses a separate synthetic SQLite portfolio of 120,000 bag journeys for 2025 and 2026. Its rate is incidents per 1,000 bags. Operations retains the original 14 checks and the per-passenger KPI. Do not add these two cohorts together. Portfolio activity is saved in data/saudia-portfolio.sqlite3 and remains local even in Databricks mode. Use a fresh extracted copy for a repeatable demo. The three Overview views have persistent panel settings on the same browser origin. A random port creates a new origin on restart. Use a fixed accessible PORT in .env to reuse preferences and saved investigations.
 
 The route map uses simplified [Natural Earth land outlines](https://www.naturalearthdata.com/) and schematic arcs. Paths represent origin-destination pairs. Print / PDF uses the browser print dialog for the visible panels. The CSV includes every filtered incident. The investigation queue sorts the 100 highest outstanding balances.
 
@@ -38,9 +42,9 @@ Operations and Agent chat share station, destination and simulation filters. A m
 
 The browser calls app.py, which reads one consistent SQLite snapshot and calls agents.orchestrate. Eight Python specialists implement the 14 reports. Select a tag in Priority queue for scan history and partner evidence. Simulate a flight cancellation to rescore its bags. Reset clears that scenario. CSV exports the filtered primary table.
 
-For conversational questions in VS Code with Copilot Chat and custom agent support, select **Relay**. The eight specialists in .github/agents run the same reporting CLI. Try "Which DEL bags need immediate attention and what are the main causes?" The editor requires its own AI access and terminal permissions. Browser reports work independently.
+For conversational questions in VS Code with Copilot Chat and custom agent support, select **Relay**. The eight specialists in .github/agents run the same reporting CLI. Try "Which RUH bags need immediate attention and what are the main causes?" The editor requires its own AI access and terminal permissions. Browser reports work independently.
 
-- `python report.py 10 --station DEL` lists priority bags
+- `python report.py 10 --station RUH` lists priority bags
 - `python report.py 8 --tag 7120001240` inspects an individual transfer
 - `python report.py 14` reports mishandled bags per 1,000 passengers
 
@@ -91,4 +95,4 @@ Run `python -m unittest` for the 14 scenario tests and integration suite. Run `p
 
 ### Integration boundary
 
-data/workflow.sqlite3 is a local ledger. The app does not send emails, issue payments or submit claims. Each event is also staged in a durable outbox. `python bridge.py alerts` and `python bridge.py tracing` show pending batch sizes. The optional --send switch is for explicitly approved HTTPS middleware only. It posts JSON with id, event and payload, a bearer token and Idempotency-Key. The receiver must deduplicate retries. HTTP 2xx indicates acceptance by the bridge, not a passenger read receipt or a verified WorldTracer update. Provision and test your own messaging and SITA integration before using live systems. Do not forward the synthetic queue to production.
+data/saudia-workflow.sqlite3 is a local ledger. The app does not send emails, issue payments or submit claims. Each event is also staged in a durable outbox. `python bridge.py alerts` and `python bridge.py tracing` show pending batch sizes. The optional --send switch is for explicitly approved HTTPS middleware only. It posts JSON with id, event and payload, a bearer token and Idempotency-Key. The receiver must deduplicate retries. HTTP 2xx indicates acceptance by the bridge, not a passenger read receipt or a verified WorldTracer update. Provision and test your own messaging and SITA integration before using live systems. Do not forward the synthetic queue to production.

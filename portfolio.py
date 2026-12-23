@@ -5,7 +5,7 @@ from datetime import datetime,timedelta,timezone
 from pathlib import Path
 from seed import ROOT,STATIONS
 
-FILE=ROOT/'data'/'portfolio.sqlite3'
+FILE=ROOT/'data'/'saudia-portfolio.sqlite3'
 LOCK=threading.Lock()
 ROUTES=[s+'-'+d for s in STATIONS for d in ('FRA','LHR','SIN')]
 CAUSES=['Short connection','Missed scan','Payload limit','Flight disruption','Partner handoff','Screening hold']
@@ -35,12 +35,12 @@ def seed(path):
                 r=rng.choices(range(12),[8,12,9,7,10,9,5,6,12,7,11,8])[0]
                 route=ROUTES[r]
                 day=f'{mo}-{rng.randint(1,days):02}'
-                minimum=90 if route.startswith('DXB') else 45
+                minimum=90 if route.startswith('JED') else 45
                 gap=minimum+rng.randint(-12,85)
                 handler=rng.choice(HANDLERS)
                 tag=str(8040000000+n*5000+i)
                 prob=.007+(.009 if m in (6,7,12) else 0)+.004*(handler=='Ramp One')+.018*(gap<minimum)+.005*(r>=9)
-                surge=(n>=20 and route=='DXB-LHR')
+                surge=(n>=20 and route=='JED-LHR')
                 if surge:prob+=.047
                 cost=0;cause=kind=None
                 if rng.random()<prob:

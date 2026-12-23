@@ -90,7 +90,7 @@ function ready(){
  privacy();
  $('#prompts').replaceChildren();
  const tag=rows(10)[0]?.Tag||rows(8)[0]?.Tag;
- const prompts=archive?['Compare 2025 and 2026 incidents','Which route has the highest rate?','What drives recovery costs?']:['Which bags need priority handling?','Compare 2025 and 2026 incidents','Show historical trends for Dubai to London'];
+ const prompts=archive?['Compare 2025 and 2026 incidents','Which route has the highest rate?','What drives recovery costs?']:['Which bags need priority handling?','Compare 2025 and 2026 incidents','Show historical trends for Jeddah to London'];
  if(tag&&!archive)prompts.splice(1,0,'Investigate bag '+tag);
  for(const q of prompts)el($('#prompts'),'button',q+' ↗',()=>{input.value=q;input.focus()});
  send.disabled=false;
